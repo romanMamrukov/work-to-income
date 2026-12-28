@@ -1,4 +1,5 @@
-export type Page = 'overview' | 'invoices' | 'clients' | 'work' | 'money' | 'settings' | 'privacy';
+import type { Estimate, Offer } from './estimate';
+export type Page = 'estimates' | 'overview' | 'invoices' | 'clients' | 'work' | 'money' | 'settings' | 'privacy';
 export type InvoiceStatus = 'draft' | 'sent' | 'paid' | 'overdue' | 'cancelled';
 export type WorkStatus = 'planned' | 'active' | 'done' | 'invoiced';
 export type TransactionType = 'income' | 'expense';
@@ -41,6 +42,10 @@ export interface WorkItem {
   rate: number;
   minutes: number;
   startedAt: string | null;
+  comment?: string;
+  estimateId?: string;
+  estimatedMinutes?: number;
+  completedAt?: string;
   invoiceId: string | null;
   createdAt: string;
 }
@@ -56,6 +61,7 @@ export interface InvoiceLine {
 }
 
 export interface Invoice {
+  estimateId?: string;
   id: string;
   number: string;
   clientId: string;
@@ -111,6 +117,8 @@ export interface Settings {
 
 export interface AppState {
   schemaVersion: 2;
+  estimates: Estimate[];
+  offers: Offer[];
   clients: Client[];
   workItems: WorkItem[];
   invoices: Invoice[];
@@ -145,6 +153,7 @@ export const normalizeInvoiceUnit = (unit: string): InvoiceUnit =>
 export const invoiceUnitLabel = (unit: string, language: Language) => {
   const normalized = normalizeInvoiceUnit(unit);
   if (normalized === 'hours') return language === 'lv' ? 'st.' : 'hrs';
+  if (!['items','pcs'].includes(unit.toLowerCase())) return unit;
   return language === 'lv' ? 'gab.' : 'pcs';
 };
 
@@ -232,3 +241,4 @@ export const elapsedMinutes = (item: WorkItem, now = Date.now()) => {
   if (!item.startedAt) return item.minutes;
   return item.minutes + Math.max(0, Math.floor((now - new Date(item.startedAt).getTime()) / 60000));
 };
+
