@@ -24,3 +24,12 @@ describe('invoice PDF', () => {
     expect(output.byteLength).toBeGreaterThan(10_000);
   });
 });
+
+
+it('generates a distinct estimate PDF with the same Unicode renderer',async()=>{
+ const font=readFileSync('public/fonts/DejaVuSans.ttf').toString('base64');
+ const quote={...demoState().invoices[0],number:'EST-1'};
+ const doc=await createInvoicePdf(quote,'lv',font,'estimate');
+ expect(doc.getNumberOfPages()).toBe(1);
+ expect(doc.output('arraybuffer').byteLength).toBeGreaterThan(10000);
+});

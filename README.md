@@ -71,3 +71,10 @@ See [Product scope](docs/PRODUCT.md), [Architecture](docs/ARCHITECTURE.md), [Sec
 ## License
 
 Copyright © 2026 Roman Mamrukov. Licensed under the GNU Affero General Public License v3.0 or later. See [LICENSE](LICENSE).
+
+
+## EstimateOS development release
+
+The `feature/estimateos-v2` branch adds industry-neutral estimates, planning templates, supplier CSV price catalog, exact-SKU pricing, markup/tax calculations, estimate PDF, client approval recording, linked work records and actual-time invoice drafts. Existing clients, invoices, money, PDF and local backup functionality are retained. The source project Freelance IT Ops Console (`freemgsys`) is unchanged.
+
+See [EstimateOS guide and explicit production TODOs](docs/ESTIMATEOS.md). No live supplier APIs or licensed repair data are connected. This is a local-first release candidate, not a multi-user hosted SaaS.

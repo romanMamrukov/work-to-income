@@ -12,7 +12,7 @@ const defaultSettings = (): Settings => ({
 
 export const emptyState = (): AppState => ({
   schemaVersion: 2,
-  clients: [], workItems: [], invoices: [], transactions: [],
+  estimates: [], offers: [], clients: [], workItems: [], invoices: [], transactions: [],
   settings: defaultSettings(),
   meta: { createdAt: now(), lastBackupAt: null, backupReminderDismissedAt: null },
 });
@@ -88,7 +88,7 @@ export const normalizeState = (value: unknown): AppState | null => {
     const seller = { ...emptyParty(), ...partyFromSettings(settings), ...(invoice.seller ?? {}) };
     const buyer = { ...emptyParty(), ...(client ? partyFromClient(client) : {}), ...(invoice.buyer ?? {}) };
     return {
-      id: invoice.id, number: invoice.number, clientId: invoice.clientId,
+      estimateId: invoice.estimateId, id: invoice.id, number: invoice.number, clientId: invoice.clientId,
       issueDate: invoice.issueDate ?? isoDate(), dueDate: invoice.dueDate ?? isoDate(),
       status: invoice.status ?? 'draft', currency: invoice.currency ?? settings.currency,
       seller, buyer, lines: invoice.lines ?? [], subtotal: invoice.subtotal ?? 0, taxRate: invoice.taxRate ?? 0,
@@ -98,6 +98,7 @@ export const normalizeState = (value: unknown): AppState | null => {
   });
   return {
     schemaVersion: 2, clients,
+    estimates: Array.isArray(source.estimates) ? source.estimates : [], offers: Array.isArray(source.offers) ? source.offers : [],
     workItems: source.workItems as AppState['workItems'], invoices,
     transactions: source.transactions as AppState['transactions'], settings,
     meta: {
@@ -132,3 +133,4 @@ export const downloadBackup = (state: AppState) => {
   link.click();
   URL.revokeObjectURL(link.href);
 };
+

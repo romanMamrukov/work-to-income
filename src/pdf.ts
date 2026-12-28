@@ -30,13 +30,13 @@ const loadUnicodeFont = () => {
   return fontPromise;
 };
 
-export const createInvoicePdf = async (invoice: Invoice, language: Language, font: string) => {
+export const createInvoicePdf = async (invoice: Invoice, language: Language, font: string, kind: 'invoice' | 'estimate' = 'invoice') => {
   const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true, putOnlyUsedFonts: true });
   doc.addFileToVFS('DejaVuSans.ttf', font);
   doc.addFont('DejaVuSans.ttf', 'DejaVuSans', 'normal');
   doc.setFont('DejaVuSans', 'normal');
-  doc.setProperties({ title: invoice.number, subject: language === 'lv' ? 'Rēķins' : 'Invoice' });
+  doc.setProperties({ title: invoice.number, subject: kind === 'estimate' ? (language === 'lv' ? 'Tāme' : 'Estimate') : (language === 'lv' ? 'Rēķins' : 'Invoice') });
 
   const lv = language === 'lv';
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -56,12 +56,12 @@ export const createInvoicePdf = async (invoice: Invoice, language: Language, fon
   const linesFor = (value: string, width: number) => doc.splitTextToSize(value || '—', width) as string[];
 
   setText(28);
-  doc.text(lv ? 'RĒĶINS' : 'INVOICE', margin, y + 22);
+  doc.text(kind === 'estimate' ? (lv ? 'TĀME' : 'ESTIMATE') : (lv ? 'RĒĶINS' : 'INVOICE'), margin, y + 22);
   setText(13);
   doc.text(invoice.number, pageWidth - margin, y + 5, { align: 'right' });
   setText(9, muted);
   doc.text(`${lv ? 'Izrakstīts' : 'Issued'}: ${invoice.issueDate}`, pageWidth - margin, y + 22, { align: 'right' });
-  doc.text(`${lv ? 'Apmaksāt līdz' : 'Due'}: ${invoice.dueDate}`, pageWidth - margin, y + 36, { align: 'right' });
+  doc.text(`${kind === 'estimate' ? (lv ? 'Derīga līdz' : 'Valid until') : (lv ? 'Apmaksāt līdz' : 'Due')}: ${invoice.dueDate}`, pageWidth - margin, y + 36, { align: 'right' });
   y += 78;
 
   const drawParty = (title: string, party: Invoice['seller'], x: number) => {
@@ -152,3 +152,6 @@ export const downloadInvoicePdf = async (invoice: Invoice, language: Language) =
   const filename = `${invoice.number.replace(/[^a-zA-Z0-9._-]+/g, '_') || 'invoice'}.pdf`;
   doc.save(filename);
 };
+
+
+export const downloadEstimatePdf = async (invoice: Invoice, language: Language) => { const doc = await createInvoicePdf(invoice, language, await loadUnicodeFont(), 'estimate'); doc.save(invoice.number + '.pdf'); };
